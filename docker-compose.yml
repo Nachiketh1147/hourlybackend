@@ -1,0 +1,56 @@
+# db only:        docker compose up -d db          (then run the app from IntelliJ)
+# db + backend:   docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: workreport
+      POSTGRES_USER: workreport
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-workreport}
+      TZ: Asia/Kolkata
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workreport -d workreport"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/workreport
+      DB_USERNAME: workreport
+      DB_PASSWORD: ${DB_PASSWORD:-workreport}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      DEFAULT_EMPLOYEE_PASSWORD: ${DEFAULT_EMPLOYEE_PASSWORD:-12345678}
+      FORCE_PASSWORD_CHANGE: ${FORCE_PASSWORD_CHANGE:-true}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-DRY_RUN}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v27.0}
+      APP_SCHEDULE_HOLIDAYS: ${APP_SCHEDULE_HOLIDAYS:-}
+      APP_SCHEDULE_WORKING_DAYS: ${APP_SCHEDULE_WORKING_DAYS:-MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY}
+      TZ: Asia/Kolkata
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+volumes:
+  pgdata:

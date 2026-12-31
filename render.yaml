@@ -1,0 +1,42 @@
+# OPTIONAL shortcut: Render Blueprint. On render.com choose New, Blueprint, pick this repository.
+# It creates the database and the backend service and wires them together.
+# Plan names change over time: if Render rejects a plan, pick one in its dashboard and edit it below.
+# ADMIN_PASSWORD is asked for during setup (it is never stored in this file).
+databases:
+  - name: workreport-db
+    databaseName: workreport
+    user: workreport
+
+services:
+  - type: web
+    name: work-reports-api
+    runtime: docker
+    plan: starter            # always-on; a free plan sleeps and cannot lock reports or send WhatsApp on time
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: workreport-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: workreport-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: workreport-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: workreport-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: workreport-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: hourlybackend1147@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: TZ
+        value: Asia/Kolkata
+      - key: DEFAULT_EMPLOYEE_PASSWORD
+        value: "12345678"
+      - key: FORCE_PASSWORD_CHANGE
+        value: "true"
+      - key: WHATSAPP_PROVIDER
+        value: DRY_RUN
