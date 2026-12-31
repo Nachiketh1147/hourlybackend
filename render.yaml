@@ -7,36 +7,61 @@ databases:
     databaseName: workreport
     user: workreport
 
+
+
 services:
   - type: web
     name: work-reports-api
     runtime: docker
-    plan: starter            # always-on; a free plan sleeps and cannot lock reports or send WhatsApp on time
+    plan: starter
     healthCheckPath: /actuator/health
+
     envVars:
-      - key: DB_HOST
-        fromDatabase: { name: workreport-db, property: host }
-      - key: DB_PORT
-        fromDatabase: { name: workreport-db, property: port }
-      - key: DB_NAME
-        fromDatabase: { name: workreport-db, property: database }
+      # Neon PostgreSQL Database
+      - key: DB_URL
+        sync: false
+
       - key: DB_USERNAME
-        fromDatabase: { name: workreport-db, property: user }
+        value: neondb_owner
+
       - key: DB_PASSWORD
-        fromDatabase: { name: workreport-db, property: password }
+        sync: false
+
+      # JWT Security
       - key: JWT_SECRET
         generateValue: true
+
+      # Admin Configuration
       - key: ADMIN_EMAIL
         value: hourlybackend1147@gmail.com
+
       - key: ADMIN_PASSWORD
         sync: false
+
+      # Swagger
       - key: SWAGGER_ENABLED
         value: "false"
-      - key: TZ
-        value: Asia/Kolkata
+
+      # Employee Configuration
       - key: DEFAULT_EMPLOYEE_PASSWORD
-        value: "12345678"
+        sync: false
+
       - key: FORCE_PASSWORD_CHANGE
         value: "true"
+
+      # WhatsApp Configuration
       - key: WHATSAPP_PROVIDER
         value: DRY_RUN
+
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+
+      - key: WHATSAPP_API_VERSION
+        value: v27.0
+
+      # Application Timezone
+      - key: TZ
+        value: Asia/Kolkata
