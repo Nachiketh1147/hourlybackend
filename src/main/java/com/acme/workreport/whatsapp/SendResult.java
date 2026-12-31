@@ -1,16 +1,26 @@
+
 package com.acme.workreport.whatsapp;
 
 /**
- * Outcome of one message part. {@code success} is true only when WhatsApp confirmed acceptance
- * (a message id came back) or in DRY_RUN mode, where {@code dryRun} is also true and nothing was sent.
+ * Outcome of one message part.
+ * success is true only when WhatsApp confirmed acceptance
+ * (a message id came back) or in DRY_RUN mode, where dryRun
+ * is also true and nothing was sent.
  */
-public record SendResult(boolean success, boolean dryRun, String messageId, Integer httpStatus, String error) {
+public record SendResult(
+        boolean success,
+        boolean dryRun,
+        String messageId,
+        Integer httpStatus,
+        String error
+) {
 
     public static SendResult accepted(String messageId, int httpStatus) {
         return new SendResult(true, false, messageId, httpStatus, null);
     }
 
-    public static SendResult dryRun() {
+    // Renamed from dryRun() to avoid conflict with record accessor.
+    public static SendResult createDryRun() {
         return new SendResult(true, true, null, null, null);
     }
 
